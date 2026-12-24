@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -17,7 +18,6 @@ function AdminDashboard() {
     const [showUserDetails, setShowUserDetails] = useState(false);
     const [detailsLoading, setDetailsLoading] = useState(false);
 
-    // Store Management State
     const [stores, setStores] = useState([]);
     const [storeLoading, setStoreLoading] = useState(true);
 
@@ -62,11 +62,9 @@ function AdminDashboard() {
         fetchStores();
     }, []);
 
-    // Fetch Dashboard Statistics
     const fetchDashboardStats = async () => {
         try {
             const response = await api.get("/admin/dashboard");
-
             const data = response.data.statistics;
 
             setStats({
@@ -79,7 +77,6 @@ function AdminDashboard() {
         }
     };
 
-    // Fetch Users
     const fetchUsers = async (searchFilters = filters) => {
         try {
             setLoading(true);
@@ -91,9 +88,7 @@ function AdminDashboard() {
             const data = response.data.data || response.data;
 
             setUsers(
-                Array.isArray(data)
-                    ? data
-                    : data.users || []
+                Array.isArray(data) ? data : data.users || []
             );
         } catch (error) {
             toast.error(
@@ -104,7 +99,6 @@ function AdminDashboard() {
         }
     };
 
-    // Fetch Individual User Details
     const fetchUserDetails = async (userId) => {
         try {
             setDetailsLoading(true);
@@ -119,14 +113,12 @@ function AdminDashboard() {
             toast.error(
                 error.response?.data?.message || "Unable to load user details"
             );
-
             setShowUserDetails(false);
         } finally {
             setDetailsLoading(false);
         }
     };
 
-    // Fetch Stores
     const fetchStores = async (searchFilters = storeFilters) => {
         try {
             setStoreLoading(true);
@@ -138,9 +130,7 @@ function AdminDashboard() {
             const data = response.data.data || response.data;
 
             setStores(
-                Array.isArray(data)
-                    ? data
-                    : data.stores || []
+                Array.isArray(data) ? data : data.stores || []
             );
         } catch (error) {
             toast.error(
@@ -151,7 +141,6 @@ function AdminDashboard() {
         }
     };
 
-    // User Filters
     const handleFilterChange = (e) => {
         setFilters({
             ...filters,
@@ -178,7 +167,6 @@ function AdminDashboard() {
         fetchUsers(defaultFilters);
     };
 
-    // Store Filters
     const handleStoreFilterChange = (e) => {
         setStoreFilters({
             ...storeFilters,
@@ -204,7 +192,6 @@ function AdminDashboard() {
         fetchStores(defaultFilters);
     };
 
-    // Add User
     const handleUserFormChange = (e) => {
         setUserForm({
             ...userForm,
@@ -284,7 +271,6 @@ function AdminDashboard() {
         }
     };
 
-    // Add Store
     const handleStoreFormChange = (e) => {
         setStoreForm({
             ...storeForm,
@@ -365,7 +351,6 @@ function AdminDashboard() {
                     Manage users, stores and ratings across RateNest.
                 </p>
 
-                {/* Dashboard Statistics */}
                 <div className="stats-grid">
                     <div className="stat-card">
                         <h3>Total Users</h3>
@@ -435,6 +420,7 @@ function AdminDashboard() {
                         >
                             <option value="USER">Normal User</option>
                             <option value="ADMIN">Administrator</option>
+                            <option value="STORE_OWNER">Store Owner</option>
                         </select>
 
                         <button type="submit" disabled={addingUser}>

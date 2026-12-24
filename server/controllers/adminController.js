@@ -1,4 +1,7 @@
+
 const pool = require("../config/db");
+const bcrypt = require("bcryptjs");
+
 // REUSABLE INPUT VALIDATION
 const validateUserInput = ({ name, email, address, password }) => {
     if (!name || name.trim().length < 20 || name.trim().length > 60) {
@@ -60,10 +63,8 @@ const getDashboardStats = async (req, res) => {
             success: true,
             statistics: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch dashboard statistics"
@@ -71,15 +72,16 @@ const getDashboardStats = async (req, res) => {
     }
 };
 
-// ADD USER (ADMIN OR NORMAL USER)
+// ADD USER: ADMIN, NORMAL USER OR STORE OWNER
 const addUser = async (req, res) => {
     try {
         const { name, email, password, address, role } = req.body;
 
-        if (!["ADMIN", "USER"].includes(role)) {
+        // Admin can create all three supported account types
+        if (!["ADMIN", "USER", "STORE_OWNER"].includes(role)) {
             return res.status(400).json({
                 success: false,
-                message: "Admin can create only Admin or Normal User accounts"
+                message: "Invalid user role"
             });
         }
 
@@ -109,7 +111,6 @@ const addUser = async (req, res) => {
             });
         }
 
-        const bcrypt = require("bcryptjs");
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const result = await pool.query(
@@ -127,19 +128,18 @@ const addUser = async (req, res) => {
 
         res.status(201).json({
             success: true,
-            message: "User created successfully",
+            message: `${role === "STORE_OWNER" ? "Store Owner" : "User"} account created successfully`,
             user: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to create user"
         });
     }
 };
+
 // ADD STORE
 const addStore = async (req, res) => {
     try {
@@ -194,16 +194,15 @@ const addStore = async (req, res) => {
             message: "Store created successfully",
             store: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to create store"
         });
     }
 };
+
 // GET ALL USERS WITH FILTERING AND SORTING
 const getUsers = async (req, res) => {
     try {
@@ -216,7 +215,13 @@ const getUsers = async (req, res) => {
             order = "ASC"
         } = req.query;
 
-        const allowedColumns = ["name", "email", "address", "role", "created_at"];
+        const allowedColumns = [
+            "name",
+            "email",
+            "address",
+            "role",
+            "created_at"
+        ];
 
         const sortColumn = allowedColumns.includes(sortBy)
             ? sortBy
@@ -260,17 +265,14 @@ const getUsers = async (req, res) => {
             count: result.rows.length,
             users: result.rows
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch users"
         });
     }
 };
-
 
 // GET ALL STORES WITH AVERAGE RATINGS
 const getStores = async (req, res) => {
@@ -324,17 +326,14 @@ const getStores = async (req, res) => {
             count: result.rows.length,
             stores: result.rows
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch stores"
         });
     }
 };
-
 
 // GET COMPLETE USER DETAILS
 const getUserDetails = async (req, res) => {
@@ -373,16 +372,15 @@ const getUserDetails = async (req, res) => {
             success: true,
             user: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch user details"
         });
     }
 };
+
 module.exports = {
     getDashboardStats,
     addUser,
