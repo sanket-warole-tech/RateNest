@@ -2,6 +2,10 @@
 
 RateNest is a full-stack web application that allows users to discover stores, submit ratings, and view feedback. It provides role-based dashboards for System Administrators, Normal Users, and Store Owners.
 
+Admin Demo Credentials
+email- admin@ratenest.com
+pass - Admin@123
+
 ## Features
 
 ### 1. System Administrator
